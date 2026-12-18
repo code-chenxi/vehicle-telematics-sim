@@ -2,7 +2,8 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useVehicleStore } from '../stores/vehicle'
 
-export interface DriveInput { throttle: boolean; brake: boolean; left: boolean; right: boolean }
+import { createDrivingState, stepDriving, speedKmh, gearOf, type DriveInput } from '../services/driving'
+export type { DriveInput }
 const props = defineProps<{ input: DriveInput }>()
 const store = useVehicleStore()
 const host = ref<HTMLDivElement | null>(null)
@@ -89,6 +90,22 @@ async function init() {
   const hood = addTo(new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.1, 1.5),
     new THREE.MeshPhysicalMaterial({ color: store.color.hex, metalness: 0.25, roughness: 0.35, clearcoat: 0.7 })), 0, 0.86, -1.85)
   hood.rotation.x = 0.05
+  // 前轮（机盖两侧可见）：转向角与方向盘同步，滚动随车速
+  const frontWheels: { pivot: InstanceType<typeof THREE.Group>; spin: InstanceType<typeof THREE.Mesh> }[] = []
+  for (const side of [-1, 1]) {
+    const pivot = new THREE.Group()
+    pivot.position.set(side * 0.84, 0.34, -1.5)
+    const spin = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.24, 24),
+      new THREE.MeshStandardMaterial({ color: '#14171c', roughness: 0.85 }))
+    spin.rotation.z = Math.PI / 2
+    const hubcap = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.26, 16),
+      new THREE.MeshStandardMaterial({ color: '#9aa6b5', metalness: 0.6, roughness: 0.4 }))
+    hubcap.rotation.z = Math.PI / 2
+    spin.add(hubcap)
+    pivot.add(spin)
+    car.add(pivot)
+    frontWheels.push({ pivot, spin })
+  }
   // A 柱 + 挡风玻璃（半透明）+ 后视镜
   for (const side of [-1, 1]) {
     const pillar = addTo(new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.05, 0.09), dark), side * 0.78, 1.38, -0.92)
@@ -196,43 +213,35 @@ async function init() {
   }
   addEventListener('resize', onResize)
 
-  let posX = 0, posZ = 0, heading = 0, speed = 0, steer = 0 // speed: m/s（可负=倒车）
-  let last = performance.now(), raf = 0, screenAt = 0, syncAt = 0
+  const drive = createDrivingState()
+  let last = performance.now(), raf = 0, screenAt = 0, syncAt = 0, pendingM = 0
   const loop = (now: number) => {
     raf = requestAnimationFrame(loop)
     const dt = Math.min(0.05, (now - last) / 1000); last = now
-    const throttle = props.input.throttle || keys.has('w') || keys.has('arrowup')
-    const brake = props.input.brake || keys.has('s') || keys.has('arrowdown')
-    const left = props.input.left || keys.has('a') || keys.has('arrowleft')
-    const right = props.input.right || keys.has('d') || keys.has('arrowright')
-    if (throttle) speed += 7 * dt
-    if (brake) speed -= (speed > 0.3 ? 11 : 4.5) * dt // 先刹车，停稳后倒车
-    speed -= speed * 0.35 * dt // 滑行阻力
-    if (!throttle && !brake && Math.abs(speed) < 0.08) speed = 0
-    speed = Math.max(-8, Math.min(38, speed)) // 倒车上限 ~29km/h，前进 ~137km/h
-    const steerTarget = (left ? 1 : 0) - (right ? 1 : 0)
-    steer += (steerTarget - steer) * Math.min(1, dt * 6)
-    if (Math.abs(speed) > 0.05) heading += steer * dt * Math.min(1.6, Math.abs(speed) / 6) * Math.sign(speed) * 0.55
-    const dx = -Math.sin(heading) * speed * dt, dz = -Math.cos(heading) * speed * dt
-    posX += dx; posZ += dz
-    posX = Math.max(-140, Math.min(140, posX)); posZ = Math.max(-285, Math.min(285, posZ))
-    car.position.set(posX, 0, posZ)
-    car.rotation.y = heading
-    wheel.rotation.z = steer * 2.2
+    pendingM += stepDriving(drive, {
+      throttle: props.input.throttle || keys.has('w') || keys.has('arrowup'),
+      brake: props.input.brake || keys.has('s') || keys.has('arrowdown'),
+      left: props.input.left || keys.has('a') || keys.has('arrowleft'),
+      right: props.input.right || keys.has('d') || keys.has('arrowright'),
+    }, dt)
+    car.position.set(drive.x, 0, drive.z)
+    car.rotation.y = drive.heading
+    wheel.rotation.z = drive.steer * 2.2
+    for (const w of frontWheels) { w.pivot.rotation.y = drive.steer * 0.5; w.spin.rotation.x = drive.wheelSpin }
 
     // 相机 = 驾驶座眼睛位置，电动座椅前后/高低/靠背联动位置与俯仰
     const seat = store.seat
     const eye = new THREE.Vector3(-0.38, 1.22 + seat.height * 0.09, 0.08 - seat.foreAft * 0.16)
-    camera.position.copy(eye.applyMatrix4(new THREE.Matrix4().makeRotationY(heading)).add(car.position))
+    camera.position.copy(eye.applyMatrix4(new THREE.Matrix4().makeRotationY(drive.heading)).add(car.position))
     const look = new THREE.Vector3(-0.38, 1.16 - seat.recline * 0.1, -6)
-    camera.lookAt(look.applyMatrix4(new THREE.Matrix4().makeRotationY(heading)).add(car.position))
+    camera.lookAt(look.applyMatrix4(new THREE.Matrix4().makeRotationY(drive.heading)).add(car.position))
 
     if (now - syncAt > 100) { // 10Hz 同步状态机 + 轨迹/能耗结算
-      const deltaM = Math.abs(speed) * (now - syncAt) / 1000
       syncAt = now
-      store.speedKmh = Math.round(speed * 3.6)
-      store.gear = speed > 0.3 ? 'D' : speed < -0.3 ? 'R' : 'P'
-      if (deltaM > 0.01) store.recordDrive(posX, posZ, deltaM)
+      store.speedKmh = speedKmh(drive)
+      store.gear = gearOf(drive)
+      if (pendingM > 0.01) store.recordDrive(drive.x, drive.z, pendingM)
+      pendingM = 0
     }
     if (now - screenAt > 200) { screenAt = now; drawScreens() }
     renderer.render(scene, camera)
