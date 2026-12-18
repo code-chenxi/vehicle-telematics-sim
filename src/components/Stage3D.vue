@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useVehicleStore } from '../stores/vehicle'
+import { GLB_MODELS, modelUrl } from '../data/models'
 
 // 本组件经 defineAsyncComponent 懒加载；three.js 在此动态 import，首屏零负担。
+// GLB 只在进入 3D 舞台后按需加载，Draco 解码器用本地打包文件（无外部 CDN）。
 const store = useVehicleStore()
 const host = ref<HTMLDivElement | null>(null)
 const status = ref('正在加载 3D 引擎…')
@@ -13,6 +15,7 @@ async function init() {
   if (!host.value) return
   const THREE = await import('three')
   const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js')
+  const { DRACOLoader } = await import('three/examples/jsm/loaders/DRACOLoader.js')
   const { OrbitControls } = await import('three/examples/jsm/controls/OrbitControls.js')
 
   const renderer = new THREE.WebGLRenderer({ antialias: true })
@@ -39,8 +42,16 @@ async function init() {
   ground.rotation.x = -Math.PI / 2
   scene.add(ground)
 
+  // 车漆同步：占位车身材质 + GLB 里的 CarPaint 类材质一起跟随选色。
+  // 海鸥模型的车漆材质名为 modelCP，其余为 CarPaint / Car_Paint / PCrPaint 等。
   const paint = new THREE.MeshPhysicalMaterial({ color: store.color.hex, metalness: 0.25, roughness: 0.32, clearcoat: 0.8 })
-  setPaint = (hex) => paint.color.set(hex)
+  const glbPaints: { color: InstanceType<typeof THREE.Color> }[] = []
+  setPaint = (hex) => {
+    paint.color.set(hex)
+    for (const m of glbPaints) m.color.set(hex)
+  }
+  const isPaintMaterial = (name: string) =>
+    /car_?paint|pcrpaint/i.test(name) || name === 'modelCP'
 
   const buildPlaceholder = () => {
     const g = new THREE.Group()
@@ -64,13 +75,53 @@ async function init() {
     status.value = `${store.model.name} · 程序化占位模型（${store.model.modelNote}）`
   }
 
-  if (store.model.hasLocalModel) {
-    status.value = `正在加载 ${store.model.name} 本地 GLB…`
-    new GLTFLoader().load(
-      `/models/${store.model.id}.glb`,
-      (gltf) => { scene.add(gltf.scene); status.value = `${store.model.name} · ${store.model.modelNote}` },
-      undefined,
-      () => buildPlaceholder(), // 模型文件未放入 public/models 时回退占位，不白屏
+  // Draco 解码器由 three examples 本地打包（相对模块 URL 解析，base 感知），无外部 CDN
+  const draco = new DRACOLoader()
+
+  const glb = GLB_MODELS[store.model.id]
+  if (store.model.hasLocalModel && glb) {
+    status.value = `正在加载 ${store.model.name} 本地 GLB… 0%`
+    const loader = new GLTFLoader()
+    loader.setDRACOLoader(draco)
+    loader.load(
+      modelUrl(store.model.id),
+      (gltf) => {
+        const car = gltf.scene
+        // 自动缩放居中落地：车长归一到 4.6，中心对齐原点，轮底贴地
+        const box = new THREE.Box3().setFromObject(car)
+        const size = box.getSize(new THREE.Vector3())
+        const scale = 4.6 / Math.max(size.x, size.z)
+        car.scale.setScalar(scale)
+        const fitted = new THREE.Box3().setFromObject(car)
+        const center = fitted.getCenter(new THREE.Vector3())
+        car.position.x -= center.x
+        car.position.z -= center.z
+        car.position.y -= fitted.min.y
+        controls.target.set(0, (fitted.max.y - fitted.min.y) / 2, 0)
+        // 收集车漆材质并同步当前选色
+        const seen = new Set<string>()
+        car.traverse((obj) => {
+          const mesh = obj as InstanceType<typeof THREE.Mesh>
+          if (!mesh.isMesh) return
+          const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+          for (const m of materials) {
+            if (isPaintMaterial(m.name) && 'color' in m && !seen.has(m.uuid)) {
+              seen.add(m.uuid)
+              glbPaints.push(m as { color: InstanceType<typeof THREE.Color> })
+            }
+          }
+        })
+        setPaint?.(store.color.hex)
+        scene.add(car)
+        status.value = `${store.model.name} · ${glb.title} · ${glb.author} · ${glb.license}`
+      },
+      (xhr) => {
+        const pct = xhr.total > 0
+          ? Math.min(100, Math.round((xhr.loaded / xhr.total) * 100))
+          : Math.min(99, Math.round((xhr.loaded / glb.sizeBytes) * 100))
+        status.value = `正在加载 ${store.model.name} 本地 GLB… ${pct}%`
+      },
+      () => buildPlaceholder(), // GLB 加载/解码失败时回退占位，不白屏
     )
   } else {
     buildPlaceholder()
@@ -79,7 +130,13 @@ async function init() {
   let raf = 0
   const loop = () => { controls.update(); renderer.render(scene, camera); raf = requestAnimationFrame(loop) }
   loop()
-  cleanup = () => { cancelAnimationFrame(raf); controls.dispose(); renderer.dispose(); renderer.domElement.remove() }
+  cleanup = () => {
+    cancelAnimationFrame(raf)
+    controls.dispose()
+    draco.dispose()
+    renderer.dispose()
+    renderer.domElement.remove()
+  }
 }
 
 onMounted(init)
