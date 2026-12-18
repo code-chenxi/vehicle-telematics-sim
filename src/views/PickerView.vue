@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { GROUPS, VEHICLES } from '../data/vehicles'
 import { useVehicleStore } from '../stores/vehicle'
-import CarPlaceholder from '../components/CarPlaceholder.vue'
+import { exteriorUrl } from '../data/photos'
 import type { Page } from '../components/Dock.vue'
 
 const emit = defineEmits<{ (e: 'go', p: Page): void }>()
@@ -19,7 +19,7 @@ const pick = (id: string) => { s.selectModel(id); emit('go', 'home') }
           v-for="v in VEHICLES.filter((x) => x.group === g)" :key="v.id"
           class="picker-card" :class="{ sel: v.id === s.modelId }" @click="pick(v.id)"
         >
-          <CarPlaceholder :hex="v.colors[0].hex" :name="v.name" />
+          <img class="picker-photo" :src="exteriorUrl(v.id)" :alt="v.name" loading="lazy" />
           <strong>{{ v.brand }} {{ v.name }}</strong>
           <span class="dim">{{ v.energy === 'BEV' ? '纯电' : v.energy === 'PHEV' ? '插混' : '燃油' }}
             · {{ v.energy === 'ICE' ? `${v.fuelL100km}L/100km` : `续航 ${v.rangeKm}km` }}</span>
