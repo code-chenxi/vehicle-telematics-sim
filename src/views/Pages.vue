@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { defineAsyncComponent, ref } from 'vue'
+const GalleryView = defineAsyncComponent(() => import('./GalleryView.vue'))
 import { useVehicleStore } from '../stores/vehicle'
 import type { Page } from '../components/Dock.vue'
 
@@ -67,8 +68,7 @@ const hudOn = ref(false)
     </template>
 
     <template v-else-if="page === 'photos'">
-      <h2>照片</h2>
-      <p class="dim">真实照片画廊待接入（逐张核对来源后放入 public/photos，不拿他车图替代）。当前车型：{{ s.model.name }}。</p>
+      <GalleryView />
     </template>
   </section>
 </template>

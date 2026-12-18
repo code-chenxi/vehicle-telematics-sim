@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref } from 'vue'
-import CarPlaceholder from '../components/CarPlaceholder.vue'
+import { exteriorUrl } from '../data/photos'
 import { useVehicleStore } from '../stores/vehicle'
 import type { Page } from '../components/Dock.vue'
 
@@ -23,7 +23,7 @@ const Stage3D = defineAsyncComponent(() => import('../components/Stage3D.vue'))
       </div>
       <Stage3D v-if="showStage" />
       <template v-else>
-        <CarPlaceholder :hex="s.color.hex" :name="s.model.name" />
+        <img class="vehicle-photo" :src="exteriorUrl(s.modelId)" :alt="s.model.name" loading="lazy" />
         <button class="ghost wide" @click="showStage = true">进入 3D 舞台（点击后才加载 3D 引擎）</button>
       </template>
       <div class="stat-row">

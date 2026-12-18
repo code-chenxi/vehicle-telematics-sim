@@ -65,12 +65,21 @@ Agent 入口支持自然语言（如「把空调开到 22 度」「锁车」）�
   GLB 文件尚未放入本仓库；放入 `public/models/` 前请逐款复核许可并在此登记作者/来源链接。
 - 其余 7 款（海狮06EV/秦PLUS DM-i/星瑞/博越L/帝豪/银河E5/银河L7）暂无许可模型，用程序化占位并标注，
   不拿相近车型冒充。
-- 真实照片画廊待接入：逐张核对来源后放入 `public/photos/` 并登记出处。
+- 真实照片画廊已接入：15 款车型各 1 张外观 + 1 张内饰（共 30 张），逐张核对车型，
+  作者/许可/来源登记在 `src/data/photos.ts`，画廊页每张图下亦有署名与来源链接。
+  29 张来自 Wikimedia Commons（CC BY-SA 4.0 / CC BY 4.0 / CC0 1.0）；
+  驱逐舰05内饰 Commons 无图，为媒体图（autohome，经 ev.iphonemod.net 转载），
+  仅个人学习（personal learning）使用。帝豪内饰为同车换标 Proton S70（右舵），
+  元PLUS/银河E5 内饰为海外名 Atto 3 / EX5 同车图，均已在图注标注。
+  照片压缩为 1200px WebP（单张 ≤ ~200KB）；因 GitHub 连接器快照推送只支持
+  UTF-8 文件，仓库内以 base64 文本存于 `src/assets/photos/<车型id>/`，
+  Vite 插件在 dev/build 时解码为 `photos/<车型id>/*.webp`，图片不进 JS bundle，
+  页面 `loading=lazy`。
 
 ## 待办
 
 - [ ] GLB 文件入仓与逐款许可登记、车漆材质映射
-- [ ] 真实照片画廊
+- [x] 真实照片画廊
 - [ ] 第一人称座舱、轨迹、电子围栏（接同一状态机）
 - [ ] MQTT over WebSocket 连 EMQX（阶段 B）
 - [ ] FastAPI 云端 + Agent tool calling（阶段 C/D）
