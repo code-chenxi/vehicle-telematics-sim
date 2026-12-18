@@ -1,5 +1,8 @@
-# GLB 模型目录
+# GLB models
 
-把许可允许的 GLB 放到这里，命名 `<车型id>.glb`（如 `dolphin.glb`、`seal.glb`），
-3D 舞台会按需加载；文件缺失时自动回退程序化占位。放入前逐款核对作者与许可，
-并登记到项目 README 的「模型许可说明」。
+The 8 BYD GLB models are NOT stored here. They are committed as base64 text
+under `src/assets/models/<model-id>.glb.b64` (the GitHub connector snapshot
+push only carries UTF-8 files) and decoded by the Vite plugin in
+`vite.config.ts` to `models/<model-id>.glb` in dev and `dist/models/` in
+build. Author/license/source per model is registered in
+`src/data/models.ts`; see the model license section in the root README.

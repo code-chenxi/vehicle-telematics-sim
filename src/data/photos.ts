@@ -77,5 +77,6 @@ export const PHOTOS: Record<string, Photo[]> = {
   ],
 }
 
-export const photoUrl = (modelId: string, kind: Photo['kind']) => `/photos/${modelId}/${kind}.webp`
+export const photoUrl = (modelId: string, kind: Photo['kind']) =>
+  `${import.meta.env.BASE_URL}photos/${modelId}/${kind}.webp`
 export const exteriorUrl = (modelId: string) => photoUrl(modelId, 'exterior')
