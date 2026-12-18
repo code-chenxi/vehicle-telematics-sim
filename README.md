@@ -118,3 +118,13 @@ app works under the Pages project sub-path and in local dev alike.
 ## Contributing
 
 All commits, issues and pull requests in this repository are written in English. Please keep commit messages in Conventional Commits style (e.g. `feat: ...`, `fix: ...`, `ci: ...`) and reference the related issue where applicable.
+
+## Roadmap / Releases
+
+- v0.1.0 Previewable head-unit app
+- v0.2.0 Licensed 3D models
+- v0.3.0 First-person cockpit
+- v0.4.0 Telematics backend
+- v0.5.0 Reliable remote control
+- v0.6.0 Agent vehicle control
+- v1.0.0 Portfolio release

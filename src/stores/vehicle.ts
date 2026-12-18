@@ -22,6 +22,11 @@ export const useVehicleStore = defineStore('vehicle', {
     gear: 'P',
     soc: 82,
     fuelPct: 64,
+    /** 电动座椅：前后/高低/靠背，-1..1，联动第一人称相机 */
+    seat: { foreAft: 0, height: 0, recline: 0 },
+    /** 本次驾驶轨迹（世界坐标，米）与里程 */
+    tripPoints: [] as { x: number; z: number }[],
+    tripDistanceM: 0,
     receipts: [] as CommandReceipt[],
     busMode: bus.mode,
   }),
@@ -44,6 +49,28 @@ export const useVehicleStore = defineStore('vehicle', {
       this.trimIndex = Math.min(this.trimIndex, this.model.trims.length - 1)
       this.colorIndex = 0
       this.publishTelemetry()
+    },
+    /** 行驶里程结算：轨迹点（间隔由调用方控制）+ 电量/油量消耗（模拟） */
+    recordDrive(x: number, z: number, deltaM: number) {
+      this.tripDistanceM += deltaM
+      const last = this.tripPoints[this.tripPoints.length - 1]
+      if (!last || Math.hypot(x - last.x, z - last.z) >= 2) {
+        this.tripPoints.push({ x, z })
+        if (this.tripPoints.length > 2000) this.tripPoints.shift()
+      }
+      const km = deltaM / 1000
+      if (this.model.energy !== 'ICE') {
+        // 按标称续航折算 SOC 消耗，PHEV 电量见底后转油耗
+        this.soc = Math.max(0, this.soc - (km / (this.model.rangeKm ?? 400)) * 100)
+      }
+      if (this.model.energy === 'ICE' || (this.model.energy === 'PHEV' && this.soc <= 0)) {
+        const l100 = this.model.fuelL100km ?? 7
+        this.fuelPct = Math.max(0, this.fuelPct - ((km * l100) / 100 / 55) * 100) // 55L 油箱模拟
+      }
+    },
+    clearTrip() {
+      this.tripPoints = []
+      this.tripDistanceM = 0
     },
     publishTelemetry() {
       bus.publish(topics.telemetry(SIM_VIN), {

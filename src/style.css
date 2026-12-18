@@ -91,3 +91,17 @@ button.wide { width: 100%; }
 .lightbox img { width: 100%; max-height: 80dvh; object-fit: contain; border-radius: 14px; }
 .lightbox figcaption { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding-top: 10px; }
 .lightbox a { color: #4da3ff; }
+
+.drive-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+.drive-stats { display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; color: #bcd9ff; }
+.drive-stats strong { font-size: 34px; color: #eef2f7; }
+.cockpit3d-host { height: min(56dvh, 520px); border-radius: 16px; overflow: hidden; background: #87a8c8; }
+.cockpit3d-host canvas { display: block; }
+.drive-controls { display: flex; justify-content: space-between; margin-top: 10px; }
+.touch-pad { display: flex; gap: 10px; }
+.touch-pad button { min-width: 84px; padding: 18px 14px; font-size: 17px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.drive-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; }
+.drive-panel { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px; display: grid; gap: 10px; align-content: start; }
+.drive-panel label { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 10px; }
+.drive-panel input[type="range"] { width: 100%; }
+.minimap { width: 100%; border-radius: 12px; }
