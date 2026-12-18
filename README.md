@@ -1,5 +1,7 @@
 # 车联网模拟（vehicle-telematics-sim）
 
+[![CI](https://github.com/code-chenxi/vehicle-telematics-sim/actions/workflows/ci.yml/badge.svg)](https://github.com/code-chenxi/vehicle-telematics-sim/actions/workflows/ci.yml)
+
 Vue 3 + TypeScript + Vite 车机大屏模拟前端。UI 沿用「车联网模拟」空间的车机大屏风格：
 顶部状态栏、车辆/导航/音乐卡片桌面、常驻空调条、底部 Dock 应用页
 （车辆 / 座舱 / 驾驶 / 导航 / 音乐 / 照片 / 远程·Agent / 选车），
@@ -72,3 +74,7 @@ Agent 入口支持自然语言（如「把空调开到 22 度」「锁车」）�
 - [ ] 第一人称座舱、轨迹、电子围栏（接同一状态机）
 - [ ] MQTT over WebSocket 连 EMQX（阶段 B）
 - [ ] FastAPI 云端 + Agent tool calling（阶段 C/D）
+
+## Contributing
+
+All commits, issues and pull requests in this repository are written in English. Please keep commit messages in Conventional Commits style (e.g. `feat: ...`, `fix: ...`, `ci: ...`) and reference the related issue where applicable.
