@@ -107,6 +107,24 @@ This is a personal learning project. Do not use these models commercially.
 Photo/model URLs are built from `import.meta.env.BASE_URL`, so the
 app works under the Pages project sub-path and in local dev alike.
 
+## UI / design system
+
+Dark head-unit theme (DiLink / Flyme Auto inspired): deep-space gradient with
+soft glows, frosted-glass cards (16-22px radius, hairline strokes, layered
+shadows), restrained electric-blue/teal accent, large tabular instrument
+numerals with small grey labels. The home vehicle card is a full-bleed real
+exterior photo with gradient scrims and overlaid range/SOC/lock stats plus a
+prominent "换车 · 全部15款" pill; navigation/music/shortcut cards share the
+same language. Status bar, floating climate pill (big temperature readout +
+custom slider) and floating Dock use the same glass; app pages share titles,
+grouped cards and custom switches/sliders (no browser-default controls).
+Icons are Lucide line icons (`lucide-vue-next`, imported per icon, tree-shaken;
+no emoji/glyph icons). Motion is restrained (page fade/slide, hover lift,
+press feedback) and honours `prefers-reduced-motion`. Layout is responsive
+(desktop grid -> tablet 2-col -> phone single column, horizontally scrollable
+Dock, safe-area padding) and the sticky bottom stack never covers content.
+First screen still loads no three.js/GLB and photos stay `loading=lazy`.
+
 ## 待办
 
 - [x] GLB 文件入仓与逐款许可登记、车漆材质映射

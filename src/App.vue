@@ -5,7 +5,7 @@ import ClimateBar from './components/ClimateBar.vue'
 import Dock, { type Page } from './components/Dock.vue'
 import HomeView from './views/HomeView.vue'
 
-// 非首屏页面全部懒加载，首屏只下桌面所需代码
+// Non-home pages stay lazy: the first screen ships only the desktop.
 const PickerView = defineAsyncComponent(() => import('./views/PickerView.vue'))
 const RemoteView = defineAsyncComponent(() => import('./views/RemoteView.vue'))
 const Pages = defineAsyncComponent(() => import('./views/Pages.vue'))
@@ -17,12 +17,16 @@ const page = ref<Page>('home')
   <div class="headunit">
     <StatusBar />
     <main class="screen">
-      <HomeView v-if="page === 'home'" @go="page = $event" />
-      <PickerView v-else-if="page === 'picker'" @go="page = $event" />
-      <RemoteView v-else-if="page === 'remote'" />
-      <Pages v-else :page="page" />
+      <Transition name="page" mode="out-in">
+        <HomeView v-if="page === 'home'" key="home" @go="page = $event" />
+        <PickerView v-else-if="page === 'picker'" key="picker" @go="page = $event" />
+        <RemoteView v-else-if="page === 'remote'" key="remote" />
+        <Pages v-else :key="page" :page="page" />
+      </Transition>
     </main>
-    <ClimateBar />
-    <Dock :page="page" @go="page = $event" />
+    <div class="bottom-stack">
+      <ClimateBar />
+      <Dock :page="page" @go="page = $event" />
+    </div>
   </div>
 </template>

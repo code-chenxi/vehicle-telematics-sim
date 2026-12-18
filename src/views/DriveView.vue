@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent, onMounted, reactive, ref, watch } from 'vue'
+import { Armchair, ChevronLeft, ChevronRight, Flame, Route, Trash2 } from 'lucide-vue-next'
 import { useVehicleStore } from '../stores/vehicle'
 import type { DriveInput } from '../components/Cockpit3D.vue'
 
@@ -21,7 +22,7 @@ function drawMinimap() {
   if (!cv) return
   const ctx = cv.getContext('2d')!
   const W = cv.width, H = cv.height
-  ctx.fillStyle = '#0c1420'; ctx.fillRect(0, 0, W, H)
+  ctx.fillStyle = '#0a1220'; ctx.fillRect(0, 0, W, H)
   ctx.strokeStyle = 'rgba(120,150,190,.25)'
   for (let i = 1; i < 4; i++) {
     ctx.beginPath(); ctx.moveTo((W / 4) * i, 0); ctx.lineTo((W / 4) * i, H); ctx.stroke()
@@ -29,7 +30,7 @@ function drawMinimap() {
   }
   const pts = s.tripPoints
   if (pts.length < 2) {
-    ctx.fillStyle = '#93a1b3'; ctx.font = '13px system-ui'; ctx.textAlign = 'center'
+    ctx.fillStyle = '#8fa0b5'; ctx.font = '13px system-ui'; ctx.textAlign = 'center'
     ctx.fillText('行驶后显示轨迹', W / 2, H / 2)
     return
   }
@@ -40,12 +41,12 @@ function drawMinimap() {
     W / 2 + (p.x - (minX + maxX) / 2) * scale,
     H / 2 + (p.z - (minZ + maxZ) / 2) * scale,
   ] as const
-  ctx.strokeStyle = '#4da3ff'; ctx.lineWidth = 2.5; ctx.beginPath()
+  ctx.strokeStyle = '#2dd4bf'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath()
   pts.forEach((p, i) => { const [x, y] = px(p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) })
   ctx.stroke()
   const [sx, sy] = px(pts[0]); const [ex, ey] = px(pts[pts.length - 1])
-  ctx.fillStyle = '#7ee2a8'; ctx.beginPath(); ctx.arc(sx, sy, 4, 0, 7); ctx.fill()
-  ctx.fillStyle = '#ffb454'; ctx.beginPath(); ctx.arc(ex, ey, 5, 0, 7); ctx.fill()
+  ctx.fillStyle = '#3ea6ff'; ctx.beginPath(); ctx.arc(sx, sy, 4, 0, 7); ctx.fill()
+  ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(ex, ey, 5, 0, 7); ctx.fill()
 }
 onMounted(drawMinimap)
 watch(() => s.tripPoints.length, drawMinimap)
@@ -54,7 +55,7 @@ watch(() => s.tripPoints.length, drawMinimap)
 <template>
   <div class="drive">
     <div class="drive-head">
-      <h2>驾驶 · 第一人称座舱</h2>
+      <div><p class="eyebrow">Drive</p><h2>驾驶 · 第一人称座舱</h2></div>
       <div class="drive-stats">
         <strong>{{ Math.abs(s.speedKmh) }}</strong><span>km/h · {{ s.gear }} 挡</span>
         <span>续航 {{ s.rangeLeft }}km</span>
@@ -68,8 +69,8 @@ watch(() => s.tripPoints.length, drawMinimap)
 
     <div class="drive-controls">
       <div class="touch-pad">
-        <button v-bind="bind('left')" aria-label="左转">◀</button>
-        <button v-bind="bind('right')" aria-label="右转">▶</button>
+        <button v-bind="bind('left')" aria-label="左转"><ChevronLeft :size="22" />左转</button>
+        <button v-bind="bind('right')" aria-label="右转">右转<ChevronRight :size="22" /></button>
       </div>
       <div class="touch-pad">
         <button v-bind="bind('brake')">刹车</button>
@@ -79,18 +80,18 @@ watch(() => s.tripPoints.length, drawMinimap)
 
     <div class="drive-panels">
       <section class="drive-panel">
-        <h3>电动座椅</h3>
-        <label>前后 <input v-model.number="s.seat.foreAft" type="range" min="-1" max="1" step="0.05" /></label>
-        <label>高低 <input v-model.number="s.seat.height" type="range" min="-1" max="1" step="0.05" /></label>
-        <label>靠背 <input v-model.number="s.seat.recline" type="range" min="-1" max="1" step="0.05" /></label>
+        <h3><Armchair :size="17" />电动座椅</h3>
+        <label>前后 <input v-model.number="s.seat.foreAft" type="range" min="-1" max="1" step="0.05" :style="{ '--fill': `${(s.seat.foreAft + 1) * 50}%` }" /></label>
+        <label>高低 <input v-model.number="s.seat.height" type="range" min="-1" max="1" step="0.05" :style="{ '--fill': `${(s.seat.height + 1) * 50}%` }" /></label>
+        <label>靠背 <input v-model.number="s.seat.recline" type="range" min="-1" max="1" step="0.05" :style="{ '--fill': `${(s.seat.recline + 1) * 50}%` }" /></label>
         <button :disabled="!s.trim.seatHeat" @click="s.seatHeat = !s.seatHeat">
-          座椅加热 {{ s.trim.seatHeat ? (s.seatHeat ? '开' : '关') : '本款不支持' }}
+          <Flame :size="16" style="vertical-align:-3px" /> 座椅加热 {{ s.trim.seatHeat ? (s.seatHeat ? '开' : '关') : '本款不支持' }}
         </button>
       </section>
       <section class="drive-panel">
-        <h3>轨迹 · {{ (s.tripDistanceM / 1000).toFixed(2) }} km</h3>
+        <h3><Route :size="17" />轨迹 · {{ (s.tripDistanceM / 1000).toFixed(2) }} km</h3>
         <canvas ref="minimap" width="260" height="170" class="minimap"></canvas>
-        <button class="ghost" @click="s.clearTrip(); drawMinimap()">清除轨迹</button>
+        <button class="ghost" @click="s.clearTrip(); drawMinimap()"><Trash2 :size="15" style="vertical-align:-2px" /> 清除轨迹</button>
       </section>
     </div>
   </div>
