@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref } from 'vue'
 const GalleryView = defineAsyncComponent(() => import('./GalleryView.vue'))
+const DriveView = defineAsyncComponent(() => import('./DriveView.vue'))
 import { useVehicleStore } from '../stores/vehicle'
 import type { Page } from '../components/Dock.vue'
 
@@ -43,16 +44,7 @@ const hudOn = ref(false)
     </template>
 
     <template v-else-if="page === 'drive'">
-      <h2>驾驶</h2>
-      <div class="cluster">
-        <strong>{{ s.speedKmh }}</strong><span>km/h · {{ s.gear }} 挡</span>
-      </div>
-      <div class="shortcut-grid">
-        <button @click="s.gear = 'D'; s.speedKmh = Math.min(120, s.speedKmh + 10)">加速 +10</button>
-        <button @click="s.speedKmh = Math.max(0, s.speedKmh - 10); if (!s.speedKmh) s.gear = 'P'">减速 −10</button>
-        <button @click="s.speedKmh = 0; s.gear = 'P'">停车</button>
-      </div>
-      <p class="dim">第一人称座舱 / 轨迹 / 电子围栏后续接入同一状态机。</p>
+      <DriveView />
     </template>
 
     <template v-else-if="page === 'nav'">
