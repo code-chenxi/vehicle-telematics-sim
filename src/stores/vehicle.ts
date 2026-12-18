@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { VEHICLES } from '../data/vehicles'
 import { bus, topics, SIM_VIN, type CmdAckPayload } from '../services/mqtt'
 import type { CommandReceipt, CommandType } from '../types'
+import { energyDrain } from '../services/driving'
 
 let seq = 0
 
@@ -58,15 +59,9 @@ export const useVehicleStore = defineStore('vehicle', {
         this.tripPoints.push({ x, z })
         if (this.tripPoints.length > 2000) this.tripPoints.shift()
       }
-      const km = deltaM / 1000
-      if (this.model.energy !== 'ICE') {
-        // 按标称续航折算 SOC 消耗，PHEV 电量见底后转油耗
-        this.soc = Math.max(0, this.soc - (km / (this.model.rangeKm ?? 400)) * 100)
-      }
-      if (this.model.energy === 'ICE' || (this.model.energy === 'PHEV' && this.soc <= 0)) {
-        const l100 = this.model.fuelL100km ?? 7
-        this.fuelPct = Math.max(0, this.fuelPct - ((km * l100) / 100 / 55) * 100) // 55L 油箱模拟
-      }
+      const drain = energyDrain(this.model.energy, this.model.rangeKm, this.model.fuelL100km, this.soc, deltaM)
+      this.soc = Math.max(0, this.soc - drain.soc)
+      this.fuelPct = Math.max(0, this.fuelPct - drain.fuelPct)
     },
     clearTrip() {
       this.tripPoints = []
