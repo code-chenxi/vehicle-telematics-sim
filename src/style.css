@@ -91,10 +91,6 @@ button.wide{width:100%}
 .swatches{display:flex;gap:10px;align-items:center}
 .swatches button{width:30px;height:30px;border-radius:50%;padding:0;border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 2px 5px rgba(255,255,255,.35),0 3px 8px rgba(0,0,0,.4)}
 .swatches button.sel{outline:2px solid var(--accent);outline-offset:3px}
-.stage-btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px}
-.stage3d-host{height:380px;overflow:hidden;background:radial-gradient(600px 300px at 50% 0%,#16263f,#070b12)}
-.stage3d-host canvas{display:block}
-.stage3d-status{color:var(--text-2);font-size:13px;padding:10px 20px;margin:0}
 .car-svg{width:100%;height:auto;display:block}
 
 .nav-map{height:118px;border-radius:var(--radius-s);position:relative;overflow:hidden;background:linear-gradient(rgba(120,170,230,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(120,170,230,.09) 1px,transparent 1px),radial-gradient(340px 160px at 70% 20%,rgba(47,140,255,.3),transparent 70%),linear-gradient(135deg,#0e1d33,#0a2420);background-size:26px 26px,26px 26px,auto,auto;border:1px solid var(--stroke-soft)}
@@ -210,8 +206,6 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 .drive-head{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:14px}
 .drive-stats{display:flex;gap:20px;align-items:baseline;flex-wrap:wrap;color:var(--text-2);font-size:13px}
 .drive-stats strong{font-family:var(--num);font-size:44px;font-weight:750;color:var(--text);font-variant-numeric:tabular-nums;line-height:1}
-.cockpit3d-host{height:min(56dvh,540px);border-radius:var(--radius);overflow:hidden;background:#87a8c8;border:1px solid var(--stroke);box-shadow:var(--shadow)}
-.cockpit3d-host canvas{display:block}
 .drive-controls{display:flex;justify-content:space-between;margin-top:12px;gap:12px}
 .touch-pad{display:flex;gap:10px}
 .touch-pad button{min-width:92px;padding:18px 16px;font-size:16px;font-weight:650;border-radius:var(--radius-s);display:inline-flex;align-items:center;justify-content:center;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none}

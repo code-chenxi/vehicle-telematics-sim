@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import {
-  Armchair, Car, CarFront, Gauge, Images, LayoutGrid, Music, Navigation, RadioTower,
+  Car, CarFront, Images, LayoutGrid, Music, Navigation, RadioTower,
 } from 'lucide-vue-next'
 
-export type Page = 'home' | 'vehicle' | 'cabin' | 'drive' | 'nav' | 'music' | 'photos' | 'remote' | 'picker'
+export type Page = 'home' | 'vehicle' | 'nav' | 'music' | 'photos' | 'remote' | 'picker'
 defineProps<{ page: Page }>()
 defineEmits<{ (e: 'go', p: Page): void }>()
 const apps: { id: Page; label: string; icon: Component }[] = [
   { id: 'home', label: '桌面', icon: LayoutGrid },
   { id: 'vehicle', label: '车辆', icon: Car },
-  { id: 'cabin', label: '座舱', icon: Armchair },
-  { id: 'drive', label: '驾驶', icon: Gauge },
   { id: 'nav', label: '导航', icon: Navigation },
   { id: 'music', label: '音乐', icon: Music },
   { id: 'photos', label: '照片', icon: Images },

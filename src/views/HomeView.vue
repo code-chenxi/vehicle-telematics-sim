@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, ref } from 'vue'
+import { computed } from 'vue'
 import {
-  BatteryCharging, Box, Disc3, Fuel, House, Lock, LockOpen, MapPin,
+  BatteryCharging, Disc3, Fuel, House, Lock, LockOpen, MapPin,
   Navigation, PackageOpen, Repeat, Route, Sparkles, Volume2, Zap,
 } from 'lucide-vue-next'
 import { exteriorUrl } from '../data/photos'
@@ -10,17 +10,13 @@ import type { Page } from '../components/Dock.vue'
 
 defineEmits<{ (e: 'go', p: Page): void }>()
 const s = useVehicleStore()
-const showStage = ref(false)
-// three.js chunk + Stage3D load only after the user taps in.
-const Stage3D = defineAsyncComponent(() => import('../components/Stage3D.vue'))
 const socPct = computed(() => (s.model.energy === 'ICE' ? s.fuelPct : s.soc))
 </script>
 
 <template>
   <section class="home-grid">
     <article class="card vehicle-card">
-      <Stage3D v-if="showStage" />
-      <div v-else class="hero">
+      <div class="hero">
         <img class="hero-photo" :src="exteriorUrl(s.modelId)" :alt="s.model.name" loading="lazy" />
         <div class="hero-top">
           <div>
@@ -68,10 +64,6 @@ const socPct = computed(() => (s.model.energy === 'ICE' ? s.fuelPct : s.soc))
             :title="col.name" :aria-label="col.name" @click="s.colorIndex = i"
           />
         </div>
-        <button class="stage-btn" @click="showStage = !showStage">
-          <Box :size="16" :stroke-width="1.9" />
-          {{ showStage ? '返回实车照片' : '进入 3D 舞台' }}
-        </button>
       </div>
     </article>
 

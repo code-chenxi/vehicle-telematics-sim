@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Box, Check } from 'lucide-vue-next'
+import { Check } from 'lucide-vue-next'
 import { GROUPS, VEHICLES } from '../data/vehicles'
 import { useVehicleStore } from '../stores/vehicle'
 import { exteriorUrl } from '../data/photos'
@@ -37,9 +37,6 @@ const energyLabel = (e: string) => (e === 'BEV' ? '纯电' : e === 'PHEV' ? '插
               {{ v.energy === 'ICE' ? `${v.fuelL100km}L/100km` : `续航 ${v.rangeKm}km` }}
             </span>
             <span class="picker-meta">
-              <span class="tag" :class="{ muted: !v.hasLocalModel }">
-                <Box :size="12" />{{ v.hasLocalModel ? '本地 GLB' : '占位模型' }}
-              </span>
               <span v-if="v.id === s.modelId" class="tag">当前车辆</span>
             </span>
           </span>

@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref } from 'vue'
 import {
-  AppWindow, Armchair, Box, Car, CircleGauge, Disc3, Flame, House,
-  Lightbulb, Lock, LockOpen, MapPin, Music, Navigation, Pause, Play, Sun,
+  AppWindow, Armchair, Car, CircleGauge, Disc3, Flame, House,
+  Lightbulb, MapPin, Music, Navigation, Pause, Play, Sun,
 } from 'lucide-vue-next'
 const GalleryView = defineAsyncComponent(() => import('./GalleryView.vue'))
-const DriveView = defineAsyncComponent(() => import('./DriveView.vue'))
 import { useVehicleStore } from '../stores/vehicle'
 import type { Page } from '../components/Dock.vue'
 
@@ -53,39 +52,27 @@ const hudOn = ref(false)
           <span class="state" :class="{ ok: s.trim.sunroof }">{{ s.trim.sunroof ? '支持' : '本款不支持' }}</span>
         </li>
         <li>
-          <Box :size="20" :stroke-width="1.8" /><span class="grow">3D 模型</span>
-          <span class="state">{{ s.model.modelNote }}</span>
+          <AppWindow :size="20" :stroke-width="1.8" /><span class="grow">车窗</span>
+          <span class="state" :class="{ ok: s.windowsOpen }">{{ s.windowsOpen ? '已开启' : '已关闭' }}</span>
+          <button
+            class="switch" :class="{ on: s.windowsOpen }"
+            role="switch" :aria-checked="s.windowsOpen" aria-label="车窗"
+            @click="s.sendCommand('windows', '车窗控制')"
+          ><i /></button>
+        </li>
+        <li>
+          <Lightbulb :size="20" :stroke-width="1.8" /><span class="grow">车灯</span>
+          <span class="state" :class="{ ok: s.lightsOn }">{{ s.lightsOn ? '已开启' : '已关闭' }}</span>
+          <button
+            class="switch" :class="{ on: s.lightsOn }"
+            role="switch" :aria-checked="s.lightsOn" aria-label="车灯"
+            @click="s.sendCommand('lights', '车灯控制')"
+          ><i /></button>
         </li>
       </ul>
       <div v-if="hudOn && s.trim.hud" class="hud">
         <span>HUD</span><strong>{{ Math.round(s.speedKmh) }}</strong><span>km/h · {{ s.gear }} 挡 · 续航 {{ s.rangeLeft }}km</span>
       </div>
-    </template>
-
-    <template v-else-if="page === 'cabin'">
-      <p class="eyebrow">Cabin</p>
-      <div class="page-title"><h2>座舱</h2></div>
-      <div class="shortcut-grid">
-        <button @click="s.sendCommand('windows', '车窗控制')">
-          <AppWindow :size="21" :stroke-width="1.8" />车窗<small>{{ s.windowsOpen ? '已开启' : '已关闭' }}</small>
-        </button>
-        <button @click="s.sendCommand('lights', '车灯控制')">
-          <Lightbulb :size="21" :stroke-width="1.8" />车灯<small>{{ s.lightsOn ? '已开启' : '已关闭' }}</small>
-        </button>
-        <button :disabled="!s.trim.seatHeat" @click="s.seatHeat = !s.seatHeat">
-          <Flame :size="21" :stroke-width="1.8" />座椅加热
-          <small>{{ s.trim.seatHeat ? (s.seatHeat ? '已开启' : '已关闭') : '本款不支持' }}</small>
-        </button>
-        <button @click="s.sendCommand(s.locked ? 'unlock' : 'lock', s.locked ? '解锁' : '锁车')">
-          <component :is="s.locked ? LockOpen : Lock" :size="21" :stroke-width="1.8" />
-          {{ s.locked ? '解锁' : '锁车' }}<small>{{ s.locked ? '当前已锁车' : '当前已解锁' }}</small>
-        </button>
-      </div>
-      <p class="dim">空调在底部常驻条调节。</p>
-    </template>
-
-    <template v-else-if="page === 'drive'">
-      <DriveView />
     </template>
 
     <template v-else-if="page === 'nav'">

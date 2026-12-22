@@ -2,7 +2,6 @@ import { defineStore } from 'pinia'
 import { VEHICLES } from '../data/vehicles'
 import { bus, topics, SIM_VIN, type CmdAckPayload } from '../services/mqtt'
 import type { CommandReceipt, CommandType } from '../types'
-import { energyDrain } from '../services/driving'
 
 let seq = 0
 
@@ -23,11 +22,6 @@ export const useVehicleStore = defineStore('vehicle', {
     gear: 'P',
     soc: 82,
     fuelPct: 64,
-    /** 电动座椅：前后/高低/靠背，-1..1，联动第一人称相机 */
-    seat: { foreAft: 0, height: 0, recline: 0 },
-    /** 本次驾驶轨迹（世界坐标，米）与里程 */
-    tripPoints: [] as { x: number; z: number }[],
-    tripDistanceM: 0,
     receipts: [] as CommandReceipt[],
     busMode: bus.mode,
   }),
@@ -50,22 +44,6 @@ export const useVehicleStore = defineStore('vehicle', {
       this.trimIndex = Math.min(this.trimIndex, this.model.trims.length - 1)
       this.colorIndex = 0
       this.publishTelemetry()
-    },
-    /** 行驶里程结算：轨迹点（间隔由调用方控制）+ 电量/油量消耗（模拟） */
-    recordDrive(x: number, z: number, deltaM: number) {
-      this.tripDistanceM += deltaM
-      const last = this.tripPoints[this.tripPoints.length - 1]
-      if (!last || Math.hypot(x - last.x, z - last.z) >= 2) {
-        this.tripPoints.push({ x, z })
-        if (this.tripPoints.length > 2000) this.tripPoints.shift()
-      }
-      const drain = energyDrain(this.model.energy, this.model.rangeKm, this.model.fuelL100km, this.soc, deltaM)
-      this.soc = Math.max(0, this.soc - drain.soc)
-      this.fuelPct = Math.max(0, this.fuelPct - drain.fuelPct)
-    },
-    clearTrip() {
-      this.tripPoints = []
-      this.tripDistanceM = 0
     },
     publishTelemetry() {
       bus.publish(topics.telemetry(SIM_VIN), {
