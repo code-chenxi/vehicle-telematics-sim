@@ -20,9 +20,6 @@ export interface VehicleModel {
   fuelL100km?: number
   colors: { name: string; hex: string }[]
   trims: Trim[]
-  /** 是否已有可本地加载的 GLB（许可见 README） */
-  hasLocalModel: boolean
-  modelNote: string
 }
 
 export type CommandType =
